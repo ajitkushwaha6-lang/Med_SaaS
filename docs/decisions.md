@@ -42,6 +42,12 @@
 | Trial-abuse prevention policy     | Decide per-email vs per-domain limits                                   | Pending owner (B2) |
 | WhatsApp channel                  | Not in V1 default reminder; consider post-pilot                         | Deferred (B3)      |
 | Payment gateway                   | **Razorpay test-mode approved** (owner, 29 Dec 2026) for the queued Phase 9 build — server-side signature/webhook verification, idempotent activation; offline admin-recorded evidence retained as fallback; live mode needs separate approval | Approved — Phase 9 queued |
+| Builder — font selection          | Preset allowlist of 8 Google fonts (Inter, Poppins, Roboto, Lato, Open Sans, Montserrat, Nunito, Playfair Display); server validates font keys; no arbitrary CSS/fonts ever accepted | Approved (owner, 29 Dec 2026) |
+| Builder — version retention       | Published versions capped at **50 per tenant** (immutable snapshots); oldest pruned, **live version never pruned** | Approved (owner, 29 Dec 2026) |
+| Builder — featured products       | Homepage featured = **manual pick, max 8**; must be tenant `published=true` medicines, re-validated server-side at publish | Approved (owner, 29 Dec 2026) |
+| Builder — phase placement         | Self-service website builder **folded into Phase 7** (PUBLIC WEBSITE ENGINE + SELF-SERVICE BUILDER) — public pages and builder ship together | Approved (owner, 29 Dec 2026) |
+| Builder — draft/publish model     | O8 writes a **draft workspace**; Publish snapshots into immutable `website_versions` (`version_no+1`, cap 50) and re-points `live_version_id`; public views serve **only the live snapshot**; restore is append-only (`restored_from`). Fixes single-copy gap where post-publish edits were live immediately | Approved (owner, 29 Dec 2026) |
+| PRD sync (29 Dec 2026)            | Builder spec added (PRD §1.1/§1.2/§4.1/§4.8/§5 A15/§6/§7 W5+W10/§8/§10/§11 + new §12 data design); PRD §6 base path aligned to `/med/{slug}`; trial references synced to **14 days** (§1.1, W1, W6); B4 payment row marked Razorpay-approved | Done |
 
 ## Reminder default (locked)
 

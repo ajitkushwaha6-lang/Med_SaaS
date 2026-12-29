@@ -141,8 +141,8 @@ Bizo Pharma gives each pharmacy a simple professional website and an owner dashb
 | Manage Medicines        | Add, edit, search, categorise, archive, hide, publish/unpublish medicines.                                         | Draft/published status; validation; image upload.                  |
 | Stock Management        | Manually update quantity or available/out-of-stock status.                                                         | No sale deduction, purchase entry or invoice workflow.             |
 | Batch & Expiry Settings | Optionally enter batch number, MFG date and expiry date; manage public visibility separately.                      | Keep internal data distinct from public display settings.          |
-| Website Customization   | Manage logo, banner, photos, page content, theme options and contact sections.                                     | Preview changes before publishing.                                 |
-| Website Preview         | View the customer-facing website as draft before publishing.                                                       | Preview token must be secure and not indexable.                    |
+| Website Builder      | Self-service builder: template & branding (logo, favicon, colours, preset fonts, header/footer), homepage & six-page editors, section visibility/order, catalogue display settings, contact settings; draft workspace, publish, version history/restore. | Draft edits never change the live site until Publish; no arbitrary HTML/JS/CSS; server-validated allowlists (PRD §4.8).      |
+| Website Preview      | View the customer-facing website as draft before publishing, with desktop/tablet/mobile viewport toggle.                                       | Preview token must be secure and not indexable.                    |
 | Website & QR            | View public URL, download/share QR and copy website link.                                                          | QR points only to the pharmacy's stable public URL.                |
 | Weekly Reminder         | Enable/disable reminder; select weekday, time and notification channel.                                            | Default Monday, 10:00 IST, Dashboard + Email.                      |
 | Subscription & Plan     | View current plan, status, start/end date, renewal details and payment history.                                    | Payment action only when gateway flow is enabled.                  |
@@ -337,7 +337,7 @@ Email and WhatsApp providers must be selected and connected explicitly. WhatsApp
 | :------------------ | :---------------------------------------------------------------------------- |
 | Identity & tenancy  | `users`, `user_roles`, `pharmacies`, `pharmacy_members`                       |
 | Pharmacy profile    | `pharmacy_profiles`, `pharmacy_licenses`, `pharmacists`, `pharmacy_documents` |
-| Website             | `website_settings`, `website_pages`, `website_publications`, `website_assets` |
+| Website             | `website_settings`, `website_pages`, `website_publications`, `website_assets`, `website_versions`, `platform_templates`, `platform_features` |
 | Catalogue           | `medicine_categories`, `medicines`, `medicine_images`                         |
 | Stock/batch         | `stock_records`, `medicine_batches`, `stock_update_logs`                      |
 | Plans/subscriptions | `plans`, `plan_features`, `subscriptions`, `subscription_events`              |
@@ -402,6 +402,10 @@ Email and WhatsApp providers must be selected and connected explicitly. WhatsApp
 | Batch/expiry      | Optional values validate correctly; public display follows visibility settings and legal configuration. |
 | Public website    | All six pages are responsive; public pages do not expose private documents or internal fields.          |
 | Preview/publish   | Draft preview is protected; publish updates public content and records a timestamp.                     |
+| Website builder   | Owner edits (template, branding, homepage/pages/sections, catalogue display, contact) stay draft-only until Publish; validation rejects HTML/JS, unsafe URLs, non-allowlisted fonts/sections and oversized files. |
+| Version history   | Every publish snapshots immutably (`version_no+1`, cap 50, live never pruned); restore is append-only (`restored_from`); cross-tenant version access denied. |
+| Templates/admin   | Admin can deactivate a template (owner picker updates), toggle feature flags server-enforced, and suspend publication; all audited. |
+| Public rendering  | Public pages serve only the live version snapshot; QR/URL unchanged across design changes, publishes and restores.       |
 | QR/URL            | QR resolves to the correct stable pharmacy URL.                                                         |
 | Subscription      | Trial and paid status calculations use server-side timestamps; plan changes are audited.                |
 | Payments          | If gateway enabled, webhook verification and idempotency tests pass before live mode.                   |
@@ -509,10 +513,12 @@ Implement secure authentication and role-based onboarding for Super Admin, Owner
 Implement the Pharmacy Owner Dashboard: overview, profile, licence/pharmacist information, manage medicines, manual stock management, batch/expiry settings, website customization, preview, QR/URL, weekly reminder preferences, subscription view, activity history and support. Medicine operations: create, edit, archive/hide, draft/publish, image upload, category, brand/generic, manufacturer, strength, dosage form, description, availability and optional batch/MFG/expiry. Stock updates are manual only and create immutable audit events. Test mobile UX and tenant permissions. Do not add purchase, supplier, sales, POS or automatic deduction.
 ```
 
-#### PHASE 7 — PUBLIC WEBSITE ENGINE
+#### PHASE 7 — PUBLIC WEBSITE ENGINE + SELF-SERVICE BUILDER
 
 ```text
-Build the tenant-aware public website engine with six pages: Home, Medicines, About Us, Pharmacist, Licence & Details, Contact Us. Use stable pharmacy slugs/URLs, responsive templates, search/category filtering and QR generation. Public APIs must return only published and explicitly public fields. Never expose private documents, hidden products, internal stock logs or owner-only data. Display availability disclaimer and last-updated timestamp. Add secure non-indexable draft preview and controlled publish workflow. Verify pharmacy A's URL cannot expose pharmacy B's content.
+Build the tenant-aware public website engine with six pages: Home, Medicines, About Us, Pharmacist, Licence & Details, Contact Us. Use stable /med/{slug} URLs, responsive rendering, search/category filtering and QR generation. Public APIs must return only published and explicitly public fields. Never expose private documents, hidden products, internal stock logs or owner-only data. Display availability disclaimer and last-updated timestamp. Add secure non-indexable draft preview and controlled publish workflow. Verify pharmacy A's URL cannot expose pharmacy B's content.
+
+Fold in the self-service website builder (PRD §4.8, §12): predefined platform templates managed by Super Admin; branding (logo, favicon, brand colours, 8-font preset allowlist, header/footer with mandatory compliance disclaimer); homepage editor (banner, headline, welcome, manual featured products ≤8); six-page title/body editors; per-page section visibility/order from a server allowlist; catalogue display toggles (images/categories/availability/stock quantity — batch/MFG/expiry stay on O7 per-medicine toggles, default OFF); contact settings with validated phone/WhatsApp/map/social URLs; desktop/tablet/mobile preview. O8 edits write a draft workspace; Publish validates server-side, snapshots an immutable website_versions row (cap 50 per tenant), re-points live_version_id and records website_publications + slug lock; O15 lists versions with append-only restore. Public views serve only the live snapshot — draft edits never go live. No arbitrary HTML/JS/CSS; plain-text content only; client-side image optimization before upload. All mutations definer-RPC + RLS; admin manages templates, feature flags and publication status with audit.
 ```
 
 #### PHASE 8 — SUPER ADMIN PLATFORM DASHBOARD
