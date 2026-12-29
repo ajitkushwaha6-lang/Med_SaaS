@@ -1,7 +1,7 @@
 # Phase 4 End-of-Phase Report — Supabase Schema, RLS & Storage (G3)
 
 **Date:** 2026-12-29
-**Status:** Complete — awaiting **G3 review**
+**Status:** **Approved — G3 signed off (29 December 2026)**
 **Scope:** additive migrations, RLS/tenant isolation, storage policies, public allowlist views, automated cross-tenant tests. Local stack only — **no hosted/production database touched**.
 
 ---

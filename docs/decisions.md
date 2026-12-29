@@ -8,6 +8,8 @@
 | Decision                    | Value                                                                                            | Status                        |
 | :-------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------- |
 | G2 — Phase 3 foundation     | Clean build, lint 0/0, typecheck 0, 16/16 tests, env separation re-verified 29 Dec 2026           | **Approved** — proceed to Phase 4 |
+| G3 — Phase 4 data/security  | 7/7 migrations clean (local `db reset`), RLS 38/38 tables, 52/52 cross-tenant tests, rollback plan | **Approved** — proceed to Phase 5 |
+| Supabase project connection | Hosted project `ojdmezwewyhkauexdfbp` (keys in git-ignored `.env`, names in `.env.example`); schema push pending DB credentials | Connected 29 Dec 2026 |
 | :-------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------- |
 | Trial duration              | **7 days** (overrides spec's suggested 15)                                                       | Confirmed                     |
 | Grace period after expiry   | **7 days; owner dashboard fully functional, public site stays live**                             | Confirmed                     |
