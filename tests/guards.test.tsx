@@ -33,7 +33,8 @@ describe('route guards (UI scaffolding only)', () => {
 
   it('allows owners into the owner shell', () => {
     renderWithSession(owner, '/owner');
-    expect(screen.getByText('Shivam Medical Store')).toBeInTheDocument();
+    // No configured Supabase in tests → shell falls back to the generic name.
+    expect(screen.getByText('My Pharmacy')).toBeInTheDocument();
     expect(screen.getAllByText('Dashboard Overview').length).toBeGreaterThan(0);
   });
 
