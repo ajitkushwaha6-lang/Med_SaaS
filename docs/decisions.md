@@ -1,0 +1,40 @@
+# Bizo Pharma — Decisions Log
+
+> Source: spec §15. Owner-confirmed decisions supersede spec recommendations.
+> Format for future entries: `ID | date | decision | decided by | impact`
+
+## Resolved (29 December 2026)
+
+| Decision                    | Value                                                                                            | Status                        |
+| :-------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------- |
+| Trial duration              | **7 days** (overrides spec's suggested 15)                                                       | Confirmed                     |
+| Grace period after expiry   | **7 days; owner dashboard fully functional, public site stays live**                             | Confirmed                     |
+| Weekly overdue threshold    | **3 days after the configured weekly deadline**                                                  | Confirmed                     |
+| Product listing limit       | **No fixed limit during pilot; measure usage, add plan limits later**                            | Confirmed                     |
+| Weekly reminder             | Monday, 10:00 AM, Asia/Kolkata, Dashboard + Email, enabled                                       | Confirmed default (spec §7.1) |
+| Public batch/expiry display | **Off by default; per-field owner toggle, subject to legal validation (L3)**                     | Confirmed                     |
+| Email provider              | **Resend** (transactional; secrets server-side only)                                             | Confirmed                     |
+| Public URL pattern          | **Stable path-based slug** (`/:slug/`); custom domains later; slug immutable after first publish | Confirmed                     |
+
+## Still open
+
+| Decision                          | Recommended path                                                        | Status             |
+| :-------------------------------- | :---------------------------------------------------------------------- | :----------------- |
+| Plan prices                       | Admin-configurable in Plan Management; decide values before paid launch | Pending — Phase 9  |
+| Hospital pharmacy extra fields    | Off until regulatory confirmation                                       | Pending legal (L4) |
+| State-specific public disclosures | Verify with signed applicable order / competent Drug Inspector          | Pending legal (L1) |
+| Pharmacist public display rules   | Legal review before enabling on public page                             | Pending legal (L2) |
+| Trial-abuse prevention policy     | Decide per-email vs per-domain limits                                   | Pending owner (B2) |
+| WhatsApp channel                  | Not in V1 default reminder; consider post-pilot                         | Deferred (B3)      |
+| Payment gateway                   | Not activated in V1; offline admin-recorded evidence only               | Deferred (B4)      |
+
+## Reminder default (locked)
+
+```
+enabled = true
+weekday = Monday
+time = 10:00
+timezone = Asia/Kolkata
+channels = dashboard + email
+duplicate prevention = one reminder per (pharmacy_id, iso_week)
+```
