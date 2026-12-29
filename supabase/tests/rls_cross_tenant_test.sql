@@ -67,11 +67,15 @@ insert into public.pharmacy_profiles (pharmacy_id, city) values
   ('bbbbbbbb-0000-0000-0000-00000000000a', 'Lucknow'),
   ('bbbbbbbb-0000-0000-0000-00000000000b', 'Kanpur');
 
+-- Fixtures write published status directly; the Phase 6 publish guard only
+-- allows that through the trusted publish_website() RPC.
+select set_config('app.trusted_write', 'on', true);
 insert into public.website_settings (pharmacy_id, status) values
   ('bbbbbbbb-0000-0000-0000-00000000000a', 'published'),
   ('bbbbbbbb-0000-0000-0000-00000000000b', 'published'),
   ('bbbbbbbb-0000-0000-0000-00000000000c', 'published'),
   ('bbbbbbbb-0000-0000-0000-00000000000d', 'published');
+select set_config('app.trusted_write', 'off', true);
 
 insert into public.medicine_categories (id, pharmacy_id, name) values
   ('cccccccc-0000-0000-0000-00000000000a', 'bbbbbbbb-0000-0000-0000-00000000000a', 'Analgesics'),
