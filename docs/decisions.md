@@ -7,6 +7,8 @@
 
 | Decision                    | Value                                                                                            | Status                        |
 | :-------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------- |
+| G2 — Phase 3 foundation     | Clean build, lint 0/0, typecheck 0, 16/16 tests, env separation re-verified 29 Dec 2026           | **Approved** — proceed to Phase 4 |
+| :-------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------- |
 | Trial duration              | **7 days** (overrides spec's suggested 15)                                                       | Confirmed                     |
 | Grace period after expiry   | **7 days; owner dashboard fully functional, public site stays live**                             | Confirmed                     |
 | Weekly overdue threshold    | **3 days after the configured weekly deadline**                                                  | Confirmed                     |

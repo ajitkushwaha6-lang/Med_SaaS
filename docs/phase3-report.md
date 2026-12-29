@@ -1,7 +1,7 @@
 # Phase 3 End-of-Phase Report — Project Foundation (G2)
 
 **Date:** 2026-12-29
-**Status:** Complete — awaiting **G2 review**
+**Status:** **Approved — G2 signed off (29 December 2026)**
 **Commit:** `964e9c8` — Phase 3: project foundation (initial commit, dedicated git repo created)
 
 ---
