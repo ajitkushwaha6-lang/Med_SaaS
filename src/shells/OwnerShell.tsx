@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -15,6 +15,8 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { NavLink, Outlet } from 'react-router-dom';
 import { DemoBadge } from '../components/DemoBadge';
 import { VerificationBanner } from '../components/VerificationBanner';
+import { useSession } from '../auth/sessionContext';
+import { getSupabase } from '../lib/supabase';
 import { ownerNav } from '../routes/nav';
 import { publicTheme } from '../theme/themes';
 
@@ -48,6 +50,28 @@ export function OwnerShell() {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { pharmacyId, displayName } = useSession();
+  const [pharmacyName, setPharmacyName] = useState('');
+
+  useEffect(() => {
+    if (!pharmacyId) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    let cancelled = false;
+    supabase
+      .from('pharmacies')
+      .select('name')
+      .eq('id', pharmacyId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && data?.name) setPharmacyName(String(data.name));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pharmacyId]);
+
+  const title = pharmacyName || displayName || 'My Pharmacy';
 
   return (
     <ThemeProvider theme={publicTheme}>
@@ -73,7 +97,7 @@ export function OwnerShell() {
               </IconButton>
             )}
             <Typography variant="h6" noWrap sx={{ fontWeight: 700 }}>
-              Pharmacy Owner
+              {pharmacyName || 'Pharmacy Owner'}
             </Typography>
             <DemoBadge />
           </Toolbar>
@@ -96,7 +120,7 @@ export function OwnerShell() {
           >
             <Toolbar>
               <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                Shivam Medical Store
+                {title}
               </Typography>
             </Toolbar>
             <OwnerNavList onNavigate={() => setDrawerOpen(false)} />

@@ -6,6 +6,19 @@ import { OnboardingPage } from '../pages/OnboardingPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { SignupPage } from '../pages/SignupPage';
 import { VerificationQueuePage } from '../pages/VerificationQueuePage';
+import { ActivityPage } from '../pages/owner/ActivityPage';
+import { BatchPage } from '../pages/owner/BatchPage';
+import { MedicinesDashboard } from '../pages/owner/DashboardPage';
+import { LicencePage } from '../pages/owner/LicencePage';
+import { MedicineFormPage } from '../pages/owner/MedicineFormPage';
+import { MedicinesPage } from '../pages/owner/MedicinesPage';
+import { ProfilePage } from '../pages/owner/ProfilePage';
+import { StockPage } from '../pages/owner/StockPage';
+import { SupportPage } from '../pages/owner/SupportPage';
+import { WebsitePage } from '../pages/owner/WebsitePage';
+import { WebsitePreviewPage } from '../pages/owner/WebsitePreviewPage';
+import { WebsiteQrPage } from '../pages/owner/WebsiteQrPage';
+import { PreviewPublicPage } from '../pages/website/PreviewPublicPage';
 import { AdminShell } from '../shells/AdminShell';
 import { OwnerShell } from '../shells/OwnerShell';
 import { PublicShell } from '../shells/PublicShell';
@@ -43,6 +56,8 @@ export function AppRoutes() {
             </RequireRole>
           }
         />
+        {/* Phase 6 O9 — anonymous share-link preview (tokenized, noindex) */}
+        <Route path="preview/:token" element={<PreviewPublicPage />} />
       </Route>
 
       {/* Experience B — Pharmacy Owner dashboard */}
@@ -54,35 +69,44 @@ export function AppRoutes() {
           </RequireRole>
         }
       >
-        {ownerNav.map((item) => (
-          <Route
-            key={`owner-${item.path}`}
-            {...(item.path === '' ? { index: true } : { path: item.path })}
-            element={placeholder(item, '/owner')}
-          />
-        ))}
-        <Route
-          path="medicines/:id"
-          element={
-            <PlaceholderPage
-              title="Medicine Form (edit)"
-              prd="O5"
-              phase="Phase 6"
-              routePath="/owner/medicines/:id"
+        {ownerNav
+          .filter(
+            (item) =>
+              ![
+                '',
+                'profile',
+                'licence',
+                'medicines',
+                'medicines/new',
+                'stock',
+                'website',
+                'website/preview',
+                'website/qr',
+                'activity',
+                'support',
+              ].includes(item.path),
+          )
+          .map((item) => (
+            <Route
+              key={`owner-${item.path}`}
+              path={item.path}
+              element={placeholder(item, '/owner')}
             />
-          }
-        />
-        <Route
-          path="medicines/:id/batch"
-          element={
-            <PlaceholderPage
-              title="Batch & Expiry Settings"
-              prd="O7"
-              phase="Phase 6"
-              routePath="/owner/medicines/:id/batch"
-            />
-          }
-        />
+          ))}
+        {/* Phase 6 — dashboard, profile, licence, catalogue, stock, website, activity, support */}
+        <Route index element={<MedicinesDashboard />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="licence" element={<LicencePage />} />
+        <Route path="medicines" element={<MedicinesPage />} />
+        <Route path="medicines/new" element={<MedicineFormPage />} />
+        <Route path="medicines/:id" element={<MedicineFormPage />} />
+        <Route path="medicines/:id/batch" element={<BatchPage />} />
+        <Route path="stock" element={<StockPage />} />
+        <Route path="website" element={<WebsitePage />} />
+        <Route path="website/preview" element={<WebsitePreviewPage />} />
+        <Route path="website/qr" element={<WebsiteQrPage />} />
+        <Route path="activity" element={<ActivityPage />} />
+        <Route path="support" element={<SupportPage />} />
       </Route>
 
       {/* Experience A — Super Admin dashboard */}
