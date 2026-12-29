@@ -5,11 +5,19 @@
 
 ## Resolved (29 December 2026)
 
+### Gates & infrastructure
+
 | Decision                    | Value                                                                                            | Status                        |
 | :-------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------- |
 | G2 — Phase 3 foundation     | Clean build, lint 0/0, typecheck 0, 16/16 tests, env separation re-verified 29 Dec 2026           | **Approved** — proceed to Phase 4 |
 | G3 — Phase 4 data/security  | 7/7 migrations clean (local `db reset`), RLS 38/38 tables, 52/52 cross-tenant tests, rollback plan | **Approved** — proceed to Phase 5 |
-| Supabase project connection | Hosted project `ojdmezwewyhkauexdfbp` (keys in git-ignored `.env`, names in `.env.example`); schema push pending DB credentials | Connected 29 Dec 2026 |
+| Supabase project connection | Hosted project `ojdmezwewyhkauexdfbp` (keys in git-ignored `.env`, names in `.env.example`); schema push pending access token or DB password | Connected 29 Dec 2026 |
+| Phase 5 — auth/onboarding/verification | Migration 8 (3 RPCs + guard bypass), real auth sessions, owner wizard, admin review queue; 107/107 pgTAP, 22/22 vitest, typecheck/lint/build clean | Complete — awaiting review (`docs/phase5-report.md`) |
+| Phase 5 model decisions     | First verification submission implicit at creation; `submit_verification` = re-submission only; verify requires ≥1 document; one active pharmacy per owner (W1); 14-day trial until plans exist (B1) | Per approved Phase 5 plan |
+
+### Product decisions (owner-confirmed)
+
+| Decision                    | Value                                                                                            | Status                        |
 | :-------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------- |
 | Trial duration              | **7 days** (overrides spec's suggested 15)                                                       | Confirmed                     |
 | Grace period after expiry   | **7 days; owner dashboard fully functional, public site stays live**                             | Confirmed                     |
