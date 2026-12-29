@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { AccessDeniedPage } from '../pages/AccessDeniedPage';
 import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -18,6 +18,7 @@ import { SupportPage } from '../pages/owner/SupportPage';
 import { WebsitePage } from '../pages/owner/WebsitePage';
 import { WebsitePreviewPage } from '../pages/owner/WebsitePreviewPage';
 import { WebsiteQrPage } from '../pages/owner/WebsiteQrPage';
+import { MedLandingPage } from '../pages/med/MedLandingPage';
 import { PreviewPublicPage } from '../pages/website/PreviewPublicPage';
 import { AdminShell } from '../shells/AdminShell';
 import { OwnerShell } from '../shells/OwnerShell';
@@ -35,15 +36,19 @@ function placeholder(item: NavItem, basePath: string) {
 export function AppRoutes() {
   return (
     <Routes>
+      {/* Bizo marketing landing — bizo.in/med (shop sites arrive at /med/:slug in Phase 7) */}
+      <Route path="/med" element={<MedLandingPage />} />
+
+      {/* Root redirects to the marketing landing */}
+      <Route index element={<Navigate to="/med" replace />} />
+
       {/* Experience C — Public pharmacy website (final slug URLs arrive in Phase 7) */}
       <Route element={<PublicShell />}>
-        {publicNav.map((item) => (
-          <Route
-            key={`public-${item.path}`}
-            {...(item.path === '' ? { index: true } : { path: item.path })}
-            element={placeholder(item, '')}
-          />
-        ))}
+        {publicNav
+          .filter((item) => item.path !== '')
+          .map((item) => (
+            <Route key={`public-${item.path}`} path={item.path} element={placeholder(item, '')} />
+          ))}
 
         {/* Phase 5 — authentication & onboarding */}
         <Route path="login" element={<LoginPage />} />

@@ -21,14 +21,15 @@
 
 | Decision                    | Value                                                                                            | Status                        |
 | :-------------------------- | :----------------------------------------------------------------------------------------------- | :---------------------------- |
-| Trial duration              | **7 days** (overrides spec's suggested 15)                                                       | Confirmed                     |
+| Trial duration              | **14 days** (owner re-confirmed 29 Dec 2026; matches migration 8; supersedes PRD §7.1's 7-day note) | Confirmed                     |
 | Grace period after expiry   | **7 days; owner dashboard fully functional, public site stays live**                             | Confirmed                     |
 | Weekly overdue threshold    | **3 days after the configured weekly deadline**                                                  | Confirmed                     |
 | Product listing limit       | **No fixed limit during pilot; measure usage, add plan limits later**                            | Confirmed                     |
 | Weekly reminder             | Monday, 10:00 AM, Asia/Kolkata, Dashboard + Email, enabled                                       | Confirmed default (spec §7.1) |
 | Public batch/expiry display | **Off by default; per-field owner toggle, subject to legal validation (L3)**                     | Confirmed                     |
 | Email provider              | **Resend** (transactional; secrets server-side only)                                             | Confirmed                     |
-| Public URL pattern          | **Stable path-based slug** (`/:slug/`); custom domains later; slug immutable after first publish | Confirmed                     |
+| Public URL pattern          | **Shop sites at `/med/{slug}`** under the `/med` marketing landing; `/` redirects to `/med` (owner-confirmed 29 Dec 2026, supersedes `/:slug/`); slug immutable after first publish; custom domains later | Confirmed (supersedes `/:slug/`) |
+| `/med` marketing landing    | Owner-requested screen outside PRD: features, plans, "why a website", register/buy CTAs at `bizo.in/med`; static plan copy kept in sync with the Phase 9 plans seed; built first, Phase 9 subscription slice queued after | Confirmed 29 Dec 2026        |
 
 ## Still open
 
@@ -39,9 +40,8 @@
 | State-specific public disclosures | Verify with signed applicable order / competent Drug Inspector          | Pending legal (L1) |
 | Pharmacist public display rules   | Legal review before enabling on public page                             | Pending legal (L2) |
 | Trial-abuse prevention policy     | Decide per-email vs per-domain limits                                   | Pending owner (B2) |
-| Trial window discrepancy          | Owner decision says **7 days**; migration 8 grants **14** — align code to the owner decision before paid launch | Pending — Phase 9 (B1) |
 | WhatsApp channel                  | Not in V1 default reminder; consider post-pilot                         | Deferred (B3)      |
-| Payment gateway                   | Not activated in V1; offline admin-recorded evidence only               | Deferred (B4)      |
+| Payment gateway                   | **Razorpay test-mode approved** (owner, 29 Dec 2026) for the queued Phase 9 build — server-side signature/webhook verification, idempotent activation; offline admin-recorded evidence retained as fallback; live mode needs separate approval | Approved — Phase 9 queued |
 
 ## Reminder default (locked)
 

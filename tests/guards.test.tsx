@@ -20,9 +20,9 @@ const owner: Session = { role: 'owner', pharmacyId: 'demo-pharmacy' };
 const admin: Session = { role: 'admin', pharmacyId: null };
 
 describe('route guards (UI scaffolding only)', () => {
-  it('renders the public home for visitors', () => {
+  it('redirects / to the /med marketing landing for visitors', () => {
     renderWithSession(visitor, '/');
-    expect(screen.getAllByText('Home').length).toBeGreaterThan(0);
+    expect(screen.getByText(/your pharmacy’s own website/i)).toBeInTheDocument();
     expect(screen.getByText(/medical advice/i)).toBeInTheDocument();
   });
 
