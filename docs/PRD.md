@@ -378,7 +378,7 @@ Every tenant table: `pharmacy_id uuid not null`, FK, index, RLS enabled with own
 
 ## 12. Website Builder — Data Design (owner-extended spec, 29 Dec 2026)
 
-Design input for Phase 7 (builder folded into Phase 7). No DDL here — implemented in a dedicated migration when Phase 7 is green-lit.
+Design input for Phase 7 (builder folded into Phase 7). **Implemented** in migration `20261229000010_website_builder.sql` + pgTAP suite `supabase/tests/website_builder_test.sql` (Phase 7, 29 Dec 2026).
 
 ### 12.1 Schema changes
 
@@ -386,8 +386,8 @@ Design input for Phase 7 (builder folded into Phase 7). No DDL here — implemen
 | :-- | :-- | :-- |
 | `platform_templates` | **NEW** — `key` unique (slug format), `name` ≤100, `description` ≤500, `preview_path` (storage), `config jsonb` (default palette/fonts/section preset, schema-validated), `active` bool, `sort_order` int, timestamps | Admin-managed template library; owners pick only `active` rows; public site may render name/preview/config of active templates |
 | `platform_features` | **NEW** — `key` pk (e.g. `website.version_history`), `enabled` bool, `description`, `updated_by`, `updated_at` | Super Admin feature permissions; builder reads to gate UI; server must also enforce at RPC level |
-| `website_versions` | **NEW** — `pharmacy_id` FK, `version_no` int (unique per tenant), `snapshot jsonb` = `{template_key, theme, brand, sections, contact_sections, pages}`, `note` ≤500, `restored_from` uuid self-FK, `published_by`, `published_at`, `created_at`; **immutable** (no-update trigger, same pattern as `website_publications`); insert **only** via definer RPC | Version history (#10): immutable snapshots; restore appends a new row (`restored_from` set); prune to last **50** per tenant, never the live one |
-| `website_settings` | **ADD** `template_key`, `live_version_id → website_versions`; **ADD** `sections jsonb` (page → `[{key, enabled, sort}]`, allowlist-validated). Existing `theme` / `contact_sections` + `website_pages.content` become the **draft workspace** (no physical rename) | Draft/live split (#9): draft writes never touch the live snapshot; `live_version_id` is the single source the public views read |
+| `website_versions` | **NEW** — `pharmacy_id` FK, `version_no` int (unique per tenant), `snapshot jsonb` = `{template_key, theme, brand, display, sections, contact_sections, pages}`, `note` ≤500, `restored_from` uuid self-FK, `published_by`, `published_at`, `created_at`; **immutable** (no-update trigger, same pattern as `website_publications`); insert **only** via definer RPC | Version history (#10): immutable snapshots; restore appends a new row (`restored_from` set); prune to last **50** per tenant, never the live one |
+| `website_settings` | **ADD** `template_key`, `live_version_id → website_versions`, `brand jsonb` (logo/favicon/tagline/footer), `display jsonb` (catalogue toggles + `featured_medicine_ids`), **ADD** `sections jsonb` (page → `[{key, enabled, sort}]`, allowlist-validated). Existing `theme` / `contact_sections` + `website_pages.content` become the **draft workspace** (no physical rename) | Draft/live split (#9): draft writes never touch the live snapshot; `live_version_id` is the single source the public views read |
 | `website_assets.kind` | **EXTEND** check → `('logo','banner','gallery','favicon','other')` | Favicon storage |
 | Public views (`public_website_pages`, new `public_website_settings`) | **REDEFINE** to read the `live_version_id` snapshot when `status='published'` (and `published_at <= now()`), never the draft tables | Draft isolation is enforced at the read path, not just the UI |
 | Storage (`pharmacy-assets`) | Favicon folder under existing `{pharmacy_id}/...` policies; no new bucket | Reuse existing folder-scoped policies |
@@ -396,8 +396,9 @@ Design input for Phase 7 (builder folded into Phase 7). No DDL here — implemen
 
 | RPC | Type | Behaviour |
 | :-- | :-- | :-- |
+| `save_website_draft(p_pharmacy_id, p_theme, p_brand, p_display, p_sections, p_contact_sections, p_template_key, p_pages)` | definer, **NEW** | Owner-only draft write (settings + 6 page rows) → run `validate_website_draft()` → abort + roll back on any violation (`website draft invalid: [...]` field/message list). Never touches `live_version_id` or the live site |
 | `publish_website()` | definer, redefined | Validate draft (§4.8 lengths/hex/URL/font/section allowlists/featured ids ≤8 published tenant medicines) → insert `website_versions` snapshot (`version_no+1`) → prune >50 (never live) → set `live_version_id` → existing `website_publications` row + slug lock → activity + notification. Any validation failure aborts atomically — live site untouched |
-| `restore_website_version(p_version_id)` | definer, **NEW** | Tenant ownership check → append new version (`restored_from` = source, note "Restored v{n}") → re-point `live_version_id` → activity + notification. Append-only; source never mutated/deleted |
+| `restore_website_version(p_version_id)` | definer, **NEW** | Feature-flag check (`website.version_history`) → tenant ownership check → append new version (`restored_from` = source, note "Restored v{n}") → re-point `live_version_id` → set `status='published'` + publication row + activity + notification. Append-only; source never mutated/deleted |
 
 ### 12.3 Safety invariants (no arbitrary HTML/JS/CSS)
 

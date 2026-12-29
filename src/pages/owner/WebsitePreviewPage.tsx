@@ -7,6 +7,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useSession } from '../../auth/sessionContext';
+import { VIEWPORTS, type ViewportKey } from '../../lib/websiteBuilder';
 import { getSupabase } from '../../lib/supabase';
 import { WebsiteDraftView, type PreviewPayload } from '../website/WebsiteDraftView';
 
@@ -21,6 +22,7 @@ export function WebsitePreviewPage() {
   const [error, setError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [payload, setPayload] = useState<PreviewPayload | null>(null);
+  const [viewport, setViewport] = useState<ViewportKey>('desktop');
 
   const previewUrl = token ? `${window.location.origin}/preview/${token}` : null;
 
@@ -120,12 +122,57 @@ export function WebsitePreviewPage() {
         </Alert>
       )}
 
+      {payload && (
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          useFlexGap
+          flexWrap="wrap"
+          sx={{ mb: 2 }}
+        >
+          <Typography variant="body2" color="text.secondary">
+            Viewport:
+          </Typography>
+          {VIEWPORTS.map((vp) => (
+            <Button
+              key={vp.key}
+              size="small"
+              variant={viewport === vp.key ? 'contained' : 'outlined'}
+              onClick={() => setViewport(vp.key)}
+            >
+              {vp.label} ({vp.width}px)
+            </Button>
+          ))}
+        </Stack>
+      )}
+
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
           <CircularProgress aria-label="Loading draft preview" />
         </Box>
       ) : payload ? (
-        <WebsiteDraftView payload={payload} />
+        <Box
+          sx={{
+            overflowX: 'auto',
+            border: 1,
+            borderColor: 'divider',
+            borderRadius: 1,
+            bgcolor: 'grey.50',
+          }}
+        >
+          <Box
+            sx={{
+              width: (VIEWPORTS.find((v) => v.key === viewport) ?? VIEWPORTS[0]).width,
+              mx: 'auto',
+              p: 1,
+              bgcolor: 'background.paper',
+              minHeight: 420,
+            }}
+          >
+            <WebsiteDraftView payload={payload} />
+          </Box>
+        </Box>
       ) : !error ? (
         <Typography color="text.secondary">Preview unavailable — try generating a new link.</Typography>
       ) : (

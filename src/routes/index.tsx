@@ -18,6 +18,8 @@ import { SupportPage } from '../pages/owner/SupportPage';
 import { WebsitePage } from '../pages/owner/WebsitePage';
 import { WebsitePreviewPage } from '../pages/owner/WebsitePreviewPage';
 import { WebsiteQrPage } from '../pages/owner/WebsiteQrPage';
+import { WebsiteVersionsPage } from '../pages/owner/WebsiteVersionsPage';
+import { AdminSettingsPage } from '../pages/AdminSettingsPage';
 import { MedLandingPage } from '../pages/med/MedLandingPage';
 import { PreviewPublicPage } from '../pages/website/PreviewPublicPage';
 import { AdminShell } from '../shells/AdminShell';
@@ -87,6 +89,7 @@ export function AppRoutes() {
                 'website',
                 'website/preview',
                 'website/qr',
+                'website/versions',
                 'activity',
                 'support',
               ].includes(item.path),
@@ -110,6 +113,7 @@ export function AppRoutes() {
         <Route path="website" element={<WebsitePage />} />
         <Route path="website/preview" element={<WebsitePreviewPage />} />
         <Route path="website/qr" element={<WebsiteQrPage />} />
+        <Route path="website/versions" element={<WebsiteVersionsPage />} />
         <Route path="activity" element={<ActivityPage />} />
         <Route path="support" element={<SupportPage />} />
       </Route>
@@ -124,7 +128,7 @@ export function AppRoutes() {
         }
       >
         {adminNav
-          .filter((item) => item.path !== 'verification')
+          .filter((item) => !['verification', 'settings'].includes(item.path))
           .map((item) => (
             <Route
               key={`admin-${item.path}`}
@@ -134,6 +138,8 @@ export function AppRoutes() {
           ))}
         {/* Phase 5 (A8/A4) — real verification queue */}
         <Route path="verification" element={<VerificationQueuePage />} />
+        {/* Phase 7 (A15) — website template CRUD + feature toggles */}
+        <Route path="settings" element={<AdminSettingsPage />} />
         <Route
           path="pharmacies/:id"
           element={

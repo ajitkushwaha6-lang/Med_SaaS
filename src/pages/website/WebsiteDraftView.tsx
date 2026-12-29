@@ -18,6 +18,8 @@ export interface PreviewPayload {
   settings: {
     status: string;
     theme: Record<string, unknown> | null;
+    brand?: Record<string, unknown> | null;
+    display?: Record<string, unknown> | null;
     contact_sections: Record<string, unknown> | null;
     published_at: string | null;
   } | null;
@@ -77,7 +79,8 @@ export function WebsiteDraftView({
   const profile = payload.profile ?? {};
   const primaryColor = str(theme.primary_color) ?? '#1565c0';
   const bannerHeadline = str(theme.banner_headline);
-  const logoUrl = str(theme.logo_url);
+  // logo lives under brand (migration 10); older drafts kept it in theme
+  const logoUrl = str(payload.settings?.brand?.logo_url) ?? str(theme.logo_url);
   const bannerUrl = str(theme.banner_url);
 
   const address = profile.public_address === false ? null : str(profile.address_line);
