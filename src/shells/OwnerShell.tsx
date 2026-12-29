@@ -14,6 +14,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import MenuIcon from '@mui/icons-material/Menu';
 import { NavLink, Outlet } from 'react-router-dom';
 import { DemoBadge } from '../components/DemoBadge';
+import { VerificationBanner } from '../components/VerificationBanner';
 import { ownerNav } from '../routes/nav';
 import { publicTheme } from '../theme/themes';
 
@@ -114,6 +115,7 @@ export function OwnerShell() {
           }}
         >
           <Toolbar sx={{ display: { xs: 'flex', md: 'none' } }} />
+          <VerificationBanner />
           <Outlet />
         </Box>
       </Box>

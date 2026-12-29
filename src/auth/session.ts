@@ -1,21 +1,46 @@
 import type { MockRole } from '../config/env';
 
-export type Role = MockRole;
+/**
+ * UI session role. 'onboarding' = signed-in user with no pharmacy membership
+ * yet (must complete the Phase 5 onboarding wizard). Server-side authorization
+ * is independent: RLS + SECURITY DEFINER RPCs enforce the real rules.
+ */
+export type Role = 'visitor' | 'onboarding' | 'owner' | 'admin';
+
+export type VerificationStatus = 'pending' | 'verified' | 'rejected' | 'update_required';
 
 export interface Session {
   role: Role;
-  /** Placeholder tenant id until Phase 5 authentication exists. */
+  /** Active pharmacy membership, when the user belongs to one. */
   pharmacyId: string | null;
+  userId?: string | null;
+  email?: string | null;
+  displayName?: string;
+  verificationStatus?: VerificationStatus | null;
+  /** Admin's reason when rejected / update_required. */
+  verificationReason?: string | null;
+  /** True for the local mock session used when Supabase is not configured. */
+  isMock?: boolean;
 }
 
-export const VISITOR_SESSION: Session = { role: 'visitor', pharmacyId: null };
+export const VISITOR_SESSION: Session = {
+  role: 'visitor',
+  pharmacyId: null,
+  userId: null,
+  email: null,
+  displayName: '',
+  verificationStatus: null,
+  verificationReason: null,
+  isMock: false,
+};
 
 /**
- * UI-only session used by route-guard scaffolding until Phase 5.
- * This is NOT authorization — all real checks happen server-side (RLS).
+ * UI-only session used when Supabase is not configured (local scaffolding /
+ * CI). NOT authorization — real checks happen server-side (RLS).
  */
 export function sessionFromMockRole(role: MockRole): Session {
-  if (role === 'admin') return { role: 'admin', pharmacyId: null };
-  if (role === 'owner') return { role: 'owner', pharmacyId: 'demo-pharmacy' };
-  return VISITOR_SESSION;
+  const base: Session = { ...VISITOR_SESSION, isMock: true };
+  if (role === 'admin') return { ...base, role: 'admin' };
+  if (role === 'owner') return { ...base, role: 'owner', pharmacyId: 'demo-pharmacy' };
+  return base;
 }

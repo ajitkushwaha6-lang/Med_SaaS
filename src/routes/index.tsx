@@ -1,7 +1,11 @@
 import { Route, Routes } from 'react-router-dom';
 import { AccessDeniedPage } from '../pages/AccessDeniedPage';
+import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { OnboardingPage } from '../pages/OnboardingPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
+import { SignupPage } from '../pages/SignupPage';
+import { VerificationQueuePage } from '../pages/VerificationQueuePage';
 import { AdminShell } from '../shells/AdminShell';
 import { OwnerShell } from '../shells/OwnerShell';
 import { PublicShell } from '../shells/PublicShell';
@@ -27,6 +31,18 @@ export function AppRoutes() {
             element={placeholder(item, '')}
           />
         ))}
+
+        {/* Phase 5 — authentication & onboarding */}
+        <Route path="login" element={<LoginPage />} />
+        <Route path="signup" element={<SignupPage />} />
+        <Route
+          path="onboarding"
+          element={
+            <RequireRole allow={['onboarding', 'owner']}>
+              <OnboardingPage />
+            </RequireRole>
+          }
+        />
       </Route>
 
       {/* Experience B — Pharmacy Owner dashboard */}
@@ -78,13 +94,17 @@ export function AppRoutes() {
           </RequireRole>
         }
       >
-        {adminNav.map((item) => (
-          <Route
-            key={`admin-${item.path}`}
-            {...(item.path === '' ? { index: true } : { path: item.path })}
-            element={placeholder(item, '/admin')}
-          />
-        ))}
+        {adminNav
+          .filter((item) => item.path !== 'verification')
+          .map((item) => (
+            <Route
+              key={`admin-${item.path}`}
+              {...(item.path === '' ? { index: true } : { path: item.path })}
+              element={placeholder(item, '/admin')}
+            />
+          ))}
+        {/* Phase 5 (A8/A4) — real verification queue */}
+        <Route path="verification" element={<VerificationQueuePage />} />
         <Route
           path="pharmacies/:id"
           element={

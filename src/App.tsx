@@ -1,7 +1,6 @@
-import { SessionProvider } from './auth/SessionProvider';
-import { sessionFromMockRole } from './auth/session';
+import { AuthProvider } from './auth/AuthProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { loadEnv, type AppEnv } from './config/env';
+import { loadEnv } from './config/env';
 import { AppRoutes } from './routes';
 
 function EnvError({ message }: { message: string }) {
@@ -30,18 +29,17 @@ function EnvError({ message }: { message: string }) {
 }
 
 export default function App() {
-  let env: AppEnv;
   try {
-    env = loadEnv();
+    loadEnv();
   } catch (error) {
     return <EnvError message={error instanceof Error ? error.message : String(error)} />;
   }
 
   return (
-    <SessionProvider value={sessionFromMockRole(env.mockRole)}>
+    <AuthProvider>
       <ErrorBoundary>
         <AppRoutes />
       </ErrorBoundary>
-    </SessionProvider>
+    </AuthProvider>
   );
 }

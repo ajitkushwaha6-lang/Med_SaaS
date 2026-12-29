@@ -6,8 +6,51 @@ import Typography from '@mui/material/Typography';
 import { ThemeProvider } from '@mui/material/styles';
 import { Link as RouterLink, Outlet } from 'react-router-dom';
 import { DemoBadge } from '../components/DemoBadge';
+import { useRefreshSession } from '../auth/authRefresh';
+import { useSession } from '../auth/sessionContext';
+import { getSupabase } from '../lib/supabase';
 import { publicNav } from '../routes/nav';
 import { publicTheme } from '../theme/themes';
+
+function AuthActions() {
+  const session = useSession();
+  const refresh = useRefreshSession();
+  const supabase = getSupabase();
+
+  async function signOut() {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    await refresh();
+  }
+
+  if (session.role === 'visitor') {
+    if (!supabase) return null;
+    return (
+      <>
+        <Button size="small" component={RouterLink} to="/login" color="inherit">
+          Login
+        </Button>
+        <Button size="small" component={RouterLink} to="/signup" variant="outlined" color="inherit">
+          Sign up
+        </Button>
+      </>
+    );
+  }
+
+  const dashboardPath = session.role === 'admin' ? '/admin' : '/owner';
+  const dashboardLabel = session.role === 'onboarding' ? 'Finish setup' : 'Dashboard';
+
+  return (
+    <>
+      <Button size="small" component={RouterLink} to={dashboardPath} color="inherit">
+        {dashboardLabel}
+      </Button>
+      <Button size="small" color="inherit" onClick={() => void signOut()}>
+        Sign out
+      </Button>
+    </>
+  );
+}
 
 export function PublicShell() {
   return (
@@ -40,6 +83,9 @@ export function PublicShell() {
                 {item.title}
               </Button>
             ))}
+          </Box>
+          <Box sx={{ display: 'flex', gap: 0.5, ml: 1 }}>
+            <AuthActions />
           </Box>
         </Toolbar>
       </Box>
