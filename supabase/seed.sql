@@ -1,0 +1,4 @@
+-- Bizo Pharma local seed — intentionally empty for Phase 4.
+-- Schema-only verification: `supabase db reset` applies migrations 1–7
+-- with no tenant data. Demo/demo-labelled seed data arrives in a later
+-- phase (spec §11: DEMO/SAMPLE labels, never real licence records).
